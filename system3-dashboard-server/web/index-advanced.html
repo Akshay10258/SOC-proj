@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pharmaceutical Temperature Dashboard - Live</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            border-bottom: 3px solid #3498db;
+            padding-bottom: 20px;
+        }
+
+        h1 {
+            color: #2c3e50;
+            margin: 0;
+            font-size: 2.5em;
+        }
+
+        .subtitle {
+            color: #7f8c8d;
+            margin: 10px 0 0 0;
+            font-size: 1.1em;
+        }
+
+        .live-indicator {
+            display: inline-block;
+            background: #e74c3c;
+            color: white;
+            padding: 5px 12px;
+            border-radius: 15px;
+            font-size: 0.8em;
+            font-weight: bold;
+            margin-left: 10px;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.7; }
+            100% { opacity: 1; }
+        }
+
+        .sensors-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin: 30px 0;
+        }
+
+        .sensor-card {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 10px;
+            border-left: 5px solid #27ae60;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .sensor-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+
+        .sensor-card.critical {
+            border-left-color: #e74c3c;
+            background: #fdf2f2;
+            animation: critical-flash 1s infinite;
+        }
+
+        .sensor-card.warning {
+            border-left-color: #f39c12;
+            background: #fef9f3;
+        }
+
+        @keyframes critical-flash {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.9; }
+        }
+
+        .sensor-id {
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 15px;
+        }
+
+        .temperature {
+            font-size: 3em;
+            font-weight: bold;
+            margin: 15px 0;
+        }
+
+        .temp-safe { color: #27ae60; }
+        .temp-warning { color: #f39c12; }
+        .temp-critical { color: #e74c3c; }
+
+        .status {
+            display: inline-block;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-size: 0.9em;
+        }
+
+        .status-safe {
+            background: #d5f4e6;
+            color: #27ae60;
+        }
+
+        .status-warning {
+            background: #fef5e7;
+            color: #f39c12;
+        }
+
+        .status-critical {
+            background: #fadbd8;
+            color: #e74c3c;
+        }
+
+        .heartbeat {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #27ae60;
+            animation: heartbeat 1.5s infinite;
+        }
+
+        .heartbeat.offline {
+            background: #95a5a6;
+            animation: none;
+        }
+
+        @keyframes heartbeat {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.7; transform: scale(1.2); }
+        }
+
+        .info-panel {
+            background: #ecf0f1;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 30px 0;
+        }
+
+        .last-updated {
+            text-align: center;
+            color: #7f8c8d;
+            font-style: italic;
+            margin: 20px 0;
+        }
+
+        .auto-refresh {
+            background: #2ecc71;
+            color: white;
+            padding: 10px 15px;
+            border-radius: 5px;
+            font-weight: bold;
+            margin: 15px 0;
+            text-align: center;
+        }
+
+        .controls {
+            text-align: center;
+            margin: 30px 0;
+        }
+
+        .control-btn {
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 25px;
+            font-size: 1em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 0 5px;
+        }
+
+        .control-btn:hover {
+            background: #2980b9;
+            transform: translateY(-2px);
+        }
+
+        .control-btn.danger {
+            background: #e74c3c;
+        }
+
+        .control-btn.danger:hover {
+            background: #c0392b;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #ecf0f1;
+            color: #7f8c8d;
+            font-size: 0.9em;
+        }
+
+        .alert-banner {
+            background: #e74c3c;
+            color: white;
+            text-align: center;
+            padding: 15px;
+            margin: -30px -30px 30px -30px;
+            border-radius: 12px 12px 0 0;
+            font-weight: bold;
+            display: none;
+        }
+
+        .alert-banner.show {
+            display: block;
+            animation: alert-flash 0.5s infinite;
+        }
+
+        @keyframes alert-flash {
+            0%, 100% { background: #e74c3c; }
+            50% { background: #c0392b; }
+        }
+
+        .connection-status {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 0.8em;
+            font-weight: bold;
+        }
+
+        .connection-online {
+            background: #d5f4e6;
+            color: #27ae60;
+        }
+
+        .connection-offline {
+            background: #fadbd8;
+            color: #e74c3c;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+                margin: 10px;
+            }
+
+            h1 {
+                font-size: 2em;
+            }
+
+            .sensors-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .temperature {
+                font-size: 2.5em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="connection-status" id="connectionStatus">
+        🟢 Online
+    </div>
+
+    <div class="container">
+        <div id="alertBanner" class="alert-banner">
+            ⚠️ CRITICAL TEMPERATURE ALERT - CHECK SENSORS IMMEDIATELY
+        </div>
+
+        <div class="header">
+            <h1>🌡️ Pharmaceutical Temperature Dashboard</h1>
+            <span class="live-indicator">● LIVE</span>
+            <p class="subtitle">Real-Time Cold Chain Monitoring System</p>
+        </div>
+
+        <div class="auto-refresh">
+            🔄 Auto-refresh: Every 3 seconds | Next update in: <span id="countdown">3</span>s
+        </div>
+
+        <div class="sensors-grid">
+            <div class="sensor-card" id="sensor1">
+                <div class="heartbeat" id="heartbeat1"></div>
+                <div class="sensor-id">Sensor TRK01 - Refrigerator A</div>
+                <div class="temperature temp-safe" id="temp1">5.2°C</div>
+                <div class="status status-safe" id="status1">Safe</div>
+                <div style="margin-top: 15px; font-size: 0.9em; color: #7f8c8d;">
+                    Last reading: <span id="time1">--</span><br>
+                    Heartbeat: <span id="beat1" style="color: #27ae60;">Active</span>
+                </div>
+            </div>
+
+            <div class="sensor-card" id="sensor2">
+                <div class="heartbeat" id="heartbeat2"></div>
+                <div class="sensor-id">Sensor TRK02 - Refrigerator B</div>
+                <div class="temperature temp-safe" id="temp2">4.8°C</div>
+                <div class="status status-safe" id="status2">Safe</div>
+                <div style="margin-top: 15px; font-size: 0.9em; color: #7f8c8d;">
+                    Last reading: <span id="time2">--</span><br>
+                    Heartbeat: <span id="beat2" style="color: #27ae60;">Active</span>
+                </div>
+            </div>
+
+            <div class="sensor-card" id="sensor3">
+                <div class="heartbeat" id="heartbeat3"></div>
+                <div class="sensor-id">Sensor TRK03 - Freezer Unit</div>
+                <div class="temperature temp-safe" id="temp3">6.1°C</div>
+                <div class="status status-safe" id="status3">Safe</div>
+                <div style="margin-top: 15px; font-size: 0.9em; color: #7f8c8d;">
+                    Last reading: <span id="time3">--</span><br>
+                    Heartbeat: <span id="beat3" style="color: #27ae60;">Active</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="info-panel">
+            <h3>📊 System Status</h3>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px;">
+                <div>
+                    <strong>Safe Range:</strong> 2°C - 8°C<br>
+                    <strong>Sensors Active:</strong> <span id="sensorsActive">3/3</span><br>
+                </div>
+                <div>
+                    <strong>System Health:</strong> <span id="systemHealth" style="color: #27ae60;">Normal</span><br>
+                    <strong>Alerts:</strong> <span id="alertCount">0</span><br>
+                </div>
+                <div>
+                    <strong>Compliance:</strong> <span style="color: #27ae60;">✓ FDA</span><br>
+                    <strong>Uptime:</strong> <span id="uptime">--</span><br>
+                </div>
+            </div>
+        </div>
+
+        <div class="last-updated">
+            <p><strong>Last Updated:</strong> <span id="lastUpdate">--</span></p>
+            <p><strong>Data Source:</strong> /var/www/html/data.log</p>
+        </div>
+
+        <div class="controls">
+            <button class="control-btn" onclick="forceRefresh()">
+                ⚡ Force Refresh
+            </button>
+            <button class="control-btn" onclick="toggleAutoRefresh()" id="toggleBtn">
+                ⏸️ Pause Auto-Refresh
+            </button>
+            <button class="control-btn danger" onclick="simulateCritical()">
+                🚨 Test Alert
+            </button>
+        </div>
+
+        <div class="footer">
+            <p>Pharmaceutical Temperature Monitoring System v1.0 - Live Dashboard<br>
+            Auto-refresh enabled | Real-time data from IoT Gateway</p>
+        </div>
+    </div>
+
+    <script>
+        let autoRefreshEnabled = true;
+        let refreshInterval;
+        let countdownInterval;
+        let countdownValue = 3;
+        let startTime = new Date();
+
+        // Function to update sensor status based on temperature
+        function updateSensorStatus(sensorNum, temp, timestamp, heartbeat = true) {
+            const tempElement = document.getElementById(`temp${sensorNum}`);
+            const statusElement = document.getElementById(`status${sensorNum}`);
+            const cardElement = document.getElementById(`sensor${sensorNum}`);
+            const timeElement = document.getElementById(`time${sensorNum}`);
+            const beatElement = document.getElementById(`beat${sensorNum}`);
+            const heartbeatElement = document.getElementById(`heartbeat${sensorNum}`);
+
+            // Update time
+            timeElement.textContent = timestamp || new Date().toLocaleTimeString();
+
+            // Update heartbeat
+            if (heartbeat) {
+                beatElement.textContent = 'Active';
+                beatElement.style.color = '#27ae60';
+                heartbeatElement.classList.remove('offline');
+            } else {
+                beatElement.textContent = 'Offline';
+                beatElement.style.color = '#e74c3c';
+                heartbeatElement.classList.add('offline');
+            }
+
+            // Reset classes
+            tempElement.className = 'temperature';
+            statusElement.className = 'status';
+            cardElement.className = 'sensor-card';
+
+            if (!heartbeat || temp < 2 || temp > 8) {
+                // Critical
+                tempElement.classList.add('temp-critical');
+                statusElement.classList.add('status-critical');
+                statusElement.textContent = heartbeat ? 'Critical' : 'Offline';
+                cardElement.classList.add('critical');
+            } else if (temp < 2.5 || temp > 7.5) {
+                // Warning
+                tempElement.classList.add('temp-warning');
+                statusElement.classList.add('status-warning');
+                statusElement.textContent = 'Warning';
+                cardElement.classList.add('warning');
+            } else {
+                // Safe
+                tempElement.classList.add('temp-safe');
+                statusElement.classList.add('status-safe');
+                statusElement.textContent = 'Safe';
+            }
+
+            // Update temperature display
+            tempElement.textContent = temp.toFixed(1) + '°C';
+        }
+
+        // Parse data from data.log file
+        function parseDataLog(data) {
+            const lines = data.trim().split('\n').filter(line => line.length > 0);
+            const sensorData = {};
+
+            lines.forEach(line => {
+                if (line.includes('SENSOR_ID=')) {
+                    const sensorMatch = line.match(/SENSOR_ID=(\w+)/);
+                    const tempMatch = line.match(/TEMP=([\d.]+)/);
+                    const statusMatch = line.match(/STATUS=(\w+)/);
+                    const heartbeatMatch = line.match(/HEARTBEAT=(\w+)/);
+                    const timestampMatch = line.match(/^(\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2})/);
+
+                    if (sensorMatch) {
+                        const sensorId = sensorMatch[1];
+                        const timestamp = timestampMatch ? timestampMatch[1] : new Date().toLocaleString();
+
+                        if (!sensorData[sensorId]) {
+                            sensorData[sensorId] = { timestamp };
+                        }
+
+                        if (tempMatch) {
+                            sensorData[sensorId].temp = parseFloat(tempMatch[1]);
+                            sensorData[sensorId].timestamp = timestamp;
+                        }
+
+                        if (statusMatch) {
+                            sensorData[sensorId].status = statusMatch[1];
+                        }
+
+                        if (heartbeatMatch) {
+                            sensorData[sensorId].heartbeat = heartbeatMatch[1] === 'ACTIVE';
+                            sensorData[sensorId].timestamp = timestamp;
+                        }
+                    }
+                }
+            });
+
+            return sensorData;
+        }
+
+        // Update sensor data from file
+        function updateSensorData() {
+            fetch('data.log')
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error('Network response was not ok');
+                    }
+                    return response.text();
+                })
+                .then(data => {
+                    const sensorData = parseDataLog(data);
+
+                    // Update connection status
+                    document.getElementById('connectionStatus').textContent = '🟢 Online';
+                    document.getElementById('connectionStatus').className = 'connection-status connection-online';
+
+                    // Map sensor IDs to display numbers
+                    const sensorMap = { 'TRK01': 1, 'TRK02': 2, 'TRK03': 3 };
+
+                    Object.keys(sensorMap).forEach(sensorId => {
+                        const sensorNum = sensorMap[sensorId];
+                        const data = sensorData[sensorId];
+
+                        if (data) {
+                            updateSensorStatus(
+                                sensorNum,
+                                data.temp || 0,
+                                data.timestamp,
+                                data.heartbeat !== false
+                            );
+                        }
+                    });
+
+                    // Update last update time
+                    document.getElementById('lastUpdate').textContent = new Date().toLocaleString();
+
+                    // Check for critical alerts
+                    checkCriticalAlerts();
+                })
+                .catch(error => {
+                    console.error('Error fetching data:', error);
+                    document.getElementById('connectionStatus').textContent = '🔴 Offline';
+                    document.getElementById('connectionStatus').className = 'connection-status connection-offline';
+                });
+        }
+
+        // Check for critical alerts
+        function checkCriticalAlerts() {
+            const sensors = [1, 2, 3];
+            let criticalCount = 0;
+            let activeCount = 0;
+
+            sensors.forEach(num => {
+                const tempText = document.getElementById(`temp${num}`).textContent;
+                const temp = parseFloat(tempText.replace('°C', ''));
+                const beatElement = document.getElementById(`beat${num}`);
+
+                if (beatElement.textContent === 'Active') {
+                    activeCount++;
+                }
+
+                if (temp < 2 || temp > 8 || beatElement.textContent === 'Offline') {
+                    criticalCount++;
+                }
+            });
+
+            // Update active sensor count
+            document.getElementById('sensorsActive').textContent = `${activeCount}/3`;
+
+            const alertBanner = document.getElementById('alertBanner');
+            const alertCountElement = document.getElementById('alertCount');
+            const systemHealthElement = document.getElementById('systemHealth');
+
+            if (criticalCount > 0) {
+                alertBanner.classList.add('show');
+                alertCountElement.textContent = criticalCount;
+                systemHealthElement.textContent = 'Critical';
+                systemHealthElement.style.color = '#e74c3c';
+            } else {
+                alertBanner.classList.remove('show');
+                alertCountElement.textContent = '0';
+                systemHealthElement.textContent = 'Normal';
+                systemHealthElement.style.color = '#27ae60';
+            }
+        }
+
+        // Update uptime
+        function updateUptime() {
+            const now = new Date();
+            const diff = now - startTime;
+            const hours = Math.floor(diff / (1000 * 60 * 60));
+            const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+
+            document.getElementById('uptime').textContent =
+                `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        }
+
+        // Countdown timer for next refresh
+        function updateCountdown() {
+            document.getElementById('countdown').textContent = countdownValue;
+            countdownValue--;
+
+            if (countdownValue < 0) {
+                countdownValue = 3;
+            }
+        }
+
+        // Force refresh
+        function forceRefresh() {
+            updateSensorData();
+            countdownValue = 3;
+        }
+
+        // Toggle auto-refresh
+        function toggleAutoRefresh() {
+            const button = document.getElementById('toggleBtn');
+
+            if (autoRefreshEnabled) {
+                clearInterval(refreshInterval);
+                clearInterval(countdownInterval);
+                autoRefreshEnabled = false;
+                button.textContent = '▶️ Resume Auto-Refresh';
+                button.style.background = '#27ae60';
+                document.querySelector('.auto-refresh').style.background = '#95a5a6';
+                document.querySelector('.auto-refresh').innerHTML =
+                    '⏸️ Auto-refresh paused | Click Resume to continue';
+            } else {
+                startAutoRefresh();
+                autoRefreshEnabled = true;
+                button.textContent = '⏸️ Pause Auto-Refresh';
+                button.style.background = '#3498db';
+            }
+        }
+
+        // Simulate critical temperature for demo
+        function simulateCritical() {
+            // Temporarily show critical data for demo
+            updateSensorStatus(1, 15.5, new Date().toLocaleTimeString(), true);
+            checkCriticalAlerts();
+
+            setTimeout(() => {
+                updateSensorData(); // Return to normal after 5 seconds
+            }, 5000);
+        }
+
+        // Start auto-refresh
+        function startAutoRefresh() {
+            refreshInterval = setInterval(() => {
+                updateSensorData();
+                countdownValue = 3;
+            }, 3000);
+
+            countdownInterval = setInterval(() => {
+                updateCountdown();
+            }, 1000);
+
+            document.querySelector('.auto-refresh').style.background = '#2ecc71';
+            document.querySelector('.auto-refresh').innerHTML =
+                '🔄 Auto-refresh: Every 3 seconds | Next update in: <span id="countdown">3</span>s';
+        }
+
+        // Start uptime timer
+        setInterval(updateUptime, 1000);
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initial data load
+            updateSensorData();
+
+            // Start auto-refresh
+            startAutoRefresh();
+
+            // Initialize sensors with default values
+            updateSensorStatus(1, 5.2, new Date().toLocaleTimeString(), true);
+            updateSensorStatus(2, 4.8, new Date().toLocaleTimeString(), true);
+            updateSensorStatus(3, 6.1, new Date().toLocaleTimeString(), true);
+
+            checkCriticalAlerts();
+            updateUptime();
+        });
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'F5' || (event.ctrlKey && event.key === 'r')) {
+                event.preventDefault();
+                forceRefresh();
+            } else if (event.key === ' ' || event.key === 'Spacebar') {
+                event.preventDefault();
+                toggleAutoRefresh();
+            } else if (event.key === 't' || event.key === 'T') {
+                simulateCritical();
+            }
+        });
+
+        // Visibility API to pause/resume when tab is not active
+        document.addEventListener('visibilitychange', function() {
+            if (document.hidden && autoRefreshEnabled) {
+                clearInterval(refreshInterval);
+                clearInterval(countdownInterval);
+            } else if (!document.hidden && autoRefreshEnabled) {
+                startAutoRefresh();
+            }
+        });
+    </script>
+</body>
+</html>

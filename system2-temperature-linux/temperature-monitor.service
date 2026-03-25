@@ -1,0 +1,30 @@
+[Unit]
+Description=Pharmaceutical Cold Chain Temperature Monitoring Service
+Documentation=https://github.com/soc-project/system2-temperature
+After=network.target
+
+[Service]
+Type=simple
+User=nobody
+Group=nogroup
+WorkingDirectory=/opt/temperature-monitor
+ExecStart=/usr/bin/python3 /opt/temperature-monitor/temperature_monitor.py
+Restart=always
+RestartSec=10
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=temp_monitor
+
+# Security hardening
+PrivateTmp=yes
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/tmp
+
+# Resource limits
+MemoryLimit=100M
+CPUQuota=20%
+
+[Install]
+WantedBy=multi-user.target

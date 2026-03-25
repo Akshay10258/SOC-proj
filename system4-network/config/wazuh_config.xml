@@ -1,0 +1,23 @@
+<!-- ============================================================================ -->
+<!-- WAZUH OSSEC Configuration for System 4 - Network Simulation -->
+<!-- Add these sections to /var/ossec/etc/ossec.conf -->
+<!-- ============================================================================ -->
+
+<!-- DHCP Log Monitoring -->
+<localfile>
+  <log_format>syslog</log_format>
+  <location>/var/log/dhcp.log</location>
+</localfile>
+
+<!-- DNS Log Monitoring -->
+<localfile>
+  <log_format>syslog</log_format>
+  <location>/var/log/dns.log</location>
+</localfile>
+
+<!--
+INSTALLATION NOTES:
+1. These configurations should be added inside <ossec_config> tags
+2. After adding, restart Wazuh agent: systemctl restart wazuh-agent
+3. Verify logs are being collected in Wazuh Dashboard
+-->

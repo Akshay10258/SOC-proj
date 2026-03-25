@@ -1,0 +1,155 @@
+<!-- Custom Wazuh Rules for IoT Gateway Monitoring -->
+<!-- File: /var/ossec/etc/rules/local_iot_rules.xml -->
+
+<group name="iot,gateway,temperature">
+
+  <!-- Rule 100001: Normal Temperature Reading -->
+  <rule id="100001" level="0">
+    <decoded_as>syslog</decoded_as>
+    <match>SENSOR_ID=</match>
+    <match>TEMP=</match>
+    <match>STATUS=OK</match>
+    <description>IoT: Normal temperature reading</description>
+  </rule>
+
+  <!-- Rule 100002: Normal Heartbeat -->
+  <rule id="100002" level="0">
+    <decoded_as>syslog</decoded_as>
+    <match>HEARTBEAT=ACTIVE</match>
+    <description>IoT: Device heartbeat active</description>
+  </rule>
+
+  <!-- Rule 100010: Critical Temperature Breach -->
+  <rule id="100010" level="10">
+    <decoded_as>syslog</decoded_as>
+    <match>STATUS=CRITICAL</match>
+    <description>IoT ALERT: Critical temperature breach detected</description>
+    <group>temperature_breach,critical</group>
+  </rule>
+
+  <!-- Rule 100011: Temperature Breach Alert -->
+  <rule id="100011" level="12">
+    <decoded_as>syslog</decoded_as>
+    <match>Temperature breach detected</match>
+    <description>IoT CRITICAL: Temperature monitoring alert</description>
+    <group>temperature_breach,high_severity</group>
+  </rule>
+
+  <!-- Rule 100020: Data Tampering - Flatline Detection -->
+  <rule id="100020" level="10" frequency="5" timeframe="30">
+    <if_matched_sid>100001</if_matched_sid>
+    <same_field>TEMP</same_field>
+    <description>IoT ATTACK: Data tampering detected - flatline pattern</description>
+    <group>data_tampering,attack</group>
+  </rule>
+
+  <!-- Rule 100021: Data Tampering Alert -->
+  <rule id="100021" level="12">
+    <decoded_as>syslog</decoded_as>
+    <match>Data tampering detected</match>
+    <description>IoT CRITICAL: Sensor data manipulation detected</description>
+    <group>data_tampering,high_severity</group>
+  </rule>
+
+  <!-- Rule 100030: Missing Heartbeat -->
+  <rule id="100030" level="8">
+    <decoded_as>syslog</decoded_as>
+    <match>Heartbeat missing</match>
+    <description>IoT WARNING: Device heartbeat missing - possible offline</description>
+    <group>heartbeat_failure,device_offline</group>
+  </rule>
+
+  <!-- Rule 100031: Device Offline -->
+  <rule id="100031" level="10">
+    <decoded_as>syslog</decoded_as>
+    <match>offline</match>
+    <match>SENSOR_ID=</match>
+    <description>IoT ALERT: Device offline - monitoring failure</description>
+    <group>device_offline,critical</group>
+  </rule>
+
+  <!-- Rule 100040: Unauthorized Firmware Update -->
+  <rule id="100040" level="12">
+    <decoded_as>syslog</decoded_as>
+    <match>Unauthorized firmware update detected</match>
+    <description>IoT CRITICAL: Unauthorized firmware update attempt</description>
+    <group>firmware_attack,malware,high_severity</group>
+  </rule>
+
+  <!-- Rule 100041: Firmware Signature Failure -->
+  <rule id="100041" level="13">
+    <decoded_as>syslog</decoded_as>
+    <match>Firmware signature verification FAILED</match>
+    <description>IoT CRITICAL: Firmware integrity compromised</description>
+    <group>firmware_attack,integrity_failure,critical</group>
+  </rule>
+
+  <!-- Rule 100042: Malware Detection -->
+  <rule id="100042" level="14">
+    <decoded_as>syslog</decoded_as>
+    <match>Potential malware detected</match>
+    <description>IoT CRITICAL: Malware detected in firmware package</description>
+    <group>malware,firmware_attack,critical</group>
+  </rule>
+
+  <!-- Rule 100050: Abnormal Data Rate (DoS) -->
+  <rule id="100050" level="10">
+    <decoded_as>syslog</decoded_as>
+    <match>Abnormal data rate</match>
+    <description>IoT ATTACK: Sensor flood detected - possible DoS</description>
+    <group>dos_attack,sensor_flood</group>
+  </rule>
+
+  <!-- Rule 100060: Unknown Sensor Detected -->
+  <rule id="100060" level="10">
+    <decoded_as>syslog</decoded_as>
+    <match>Unknown sensor detected</match>
+    <description>IoT ATTACK: Unauthorized sensor attempting connection</description>
+    <group>sensor_spoofing,unauthorized_access</group>
+  </rule>
+
+  <!-- Rule 100061: Sensor Authentication Failed -->
+  <rule id="100061" level="12">
+    <decoded_as>syslog</decoded_as>
+    <match>Sensor authentication failed</match>
+    <description>IoT CRITICAL: Sensor authentication failure - spoofing attempt</description>
+    <group>sensor_spoofing,auth_failure,high_severity</group>
+  </rule>
+
+  <!-- Rule 100070: General Gateway Alert -->
+  <rule id="100070" level="7">
+    <decoded_as>syslog</decoded_as>
+    <match>GATEWAY ALERT:</match>
+    <description>IoT: Gateway security alert triggered</description>
+    <group>gateway_alert</group>
+  </rule>
+
+  <!-- Rule 100071: Gateway Security Event -->
+  <rule id="100071" level="9">
+    <decoded_as>syslog</decoded_as>
+    <match>GATEWAY SECURITY:</match>
+    <description>IoT SECURITY: Gateway security event</description>
+    <group>gateway_security,security_event</group>
+  </rule>
+
+</group>
+
+<!--
+Severity Levels:
+================
+Level 0-3:   Informational (normal operations)
+Level 4-7:   Warning (potential issues)
+Level 8-11:  Alert (requires attention)
+Level 12-15: Critical (immediate action required)
+
+Installation:
+=============
+1. sudo nano /var/ossec/etc/rules/local_iot_rules.xml
+2. Paste the above content
+3. sudo systemctl restart wazuh-agent
+4. Test with: sudo /var/ossec/bin/wazuh-logtest
+
+Testing:
+========
+echo "SENSOR_ID=TRK01 TEMP=15.5 STATUS=CRITICAL" | sudo /var/ossec/bin/wazuh-logtest
+-->

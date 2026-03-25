@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pharmaceutical Temperature Dashboard</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            border-bottom: 3px solid #3498db;
+            padding-bottom: 20px;
+        }
+
+        h1 {
+            color: #2c3e50;
+            margin: 0;
+            font-size: 2.5em;
+        }
+
+        .subtitle {
+            color: #7f8c8d;
+            margin: 10px 0 0 0;
+            font-size: 1.1em;
+        }
+
+        .sensors-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin: 30px 0;
+        }
+
+        .sensor-card {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 10px;
+            border-left: 5px solid #27ae60;
+            transition: all 0.3s ease;
+        }
+
+        .sensor-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+
+        .sensor-card.critical {
+            border-left-color: #e74c3c;
+            background: #fdf2f2;
+        }
+
+        .sensor-card.warning {
+            border-left-color: #f39c12;
+            background: #fef9f3;
+        }
+
+        .sensor-id {
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 15px;
+        }
+
+        .temperature {
+            font-size: 3em;
+            font-weight: bold;
+            margin: 15px 0;
+        }
+
+        .temp-safe { color: #27ae60; }
+        .temp-warning { color: #f39c12; }
+        .temp-critical { color: #e74c3c; }
+
+        .status {
+            display: inline-block;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-size: 0.9em;
+        }
+
+        .status-safe {
+            background: #d5f4e6;
+            color: #27ae60;
+        }
+
+        .status-warning {
+            background: #fef5e7;
+            color: #f39c12;
+        }
+
+        .status-critical {
+            background: #fadbd8;
+            color: #e74c3c;
+        }
+
+        .info-panel {
+            background: #ecf0f1;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 30px 0;
+        }
+
+        .last-updated {
+            text-align: center;
+            color: #7f8c8d;
+            font-style: italic;
+            margin: 20px 0;
+        }
+
+        .controls {
+            text-align: center;
+            margin: 30px 0;
+        }
+
+        .refresh-btn {
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 25px;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .refresh-btn:hover {
+            background: #2980b9;
+            transform: translateY(-2px);
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #ecf0f1;
+            color: #7f8c8d;
+            font-size: 0.9em;
+        }
+
+        .alert-banner {
+            background: #e74c3c;
+            color: white;
+            text-align: center;
+            padding: 15px;
+            margin: -30px -30px 30px -30px;
+            border-radius: 12px 12px 0 0;
+            font-weight: bold;
+            display: none;
+        }
+
+        .alert-banner.show {
+            display: block;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+                margin: 10px;
+            }
+
+            h1 {
+                font-size: 2em;
+            }
+
+            .sensors-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .temperature {
+                font-size: 2.5em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div id="alertBanner" class="alert-banner">
+            ⚠️ CRITICAL TEMPERATURE ALERT - CHECK SENSORS IMMEDIATELY
+        </div>
+
+        <div class="header">
+            <h1>🌡️ Pharmaceutical Temperature Dashboard</h1>
+            <p class="subtitle">Cold Chain Monitoring System</p>
+        </div>
+
+        <div class="sensors-grid">
+            <div class="sensor-card" id="sensor1">
+                <div class="sensor-id">Sensor TRK01 - Refrigerator A</div>
+                <div class="temperature temp-safe" id="temp1">5.2°C</div>
+                <div class="status status-safe" id="status1">Safe</div>
+                <div style="margin-top: 15px; font-size: 0.9em; color: #7f8c8d;">
+                    Last reading: <span id="time1">--</span>
+                </div>
+            </div>
+
+            <div class="sensor-card" id="sensor2">
+                <div class="sensor-id">Sensor TRK02 - Refrigerator B</div>
+                <div class="temperature temp-safe" id="temp2">4.8°C</div>
+                <div class="status status-safe" id="status2">Safe</div>
+                <div style="margin-top: 15px; font-size: 0.9em; color: #7f8c8d;">
+                    Last reading: <span id="time2">--</span>
+                </div>
+            </div>
+
+            <div class="sensor-card" id="sensor3">
+                <div class="sensor-id">Sensor TRK03 - Freezer Unit</div>
+                <div class="temperature temp-safe" id="temp3">6.1°C</div>
+                <div class="status status-safe" id="status3">Safe</div>
+                <div style="margin-top: 15px; font-size: 0.9em; color: #7f8c8d;">
+                    Last reading: <span id="time3">--</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="info-panel">
+            <h3>📊 System Status</h3>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px;">
+                <div>
+                    <strong>Safe Range:</strong> 2°C - 8°C<br>
+                    <strong>Sensors Active:</strong> 3/3<br>
+                </div>
+                <div>
+                    <strong>System Health:</strong> <span id="systemHealth" style="color: #27ae60;">Normal</span><br>
+                    <strong>Alerts:</strong> <span id="alertCount">0</span><br>
+                </div>
+                <div>
+                    <strong>Compliance:</strong> <span style="color: #27ae60;">✓ FDA</span><br>
+                    <strong>Location:</strong> Pharmaceutical Facility<br>
+                </div>
+            </div>
+        </div>
+
+        <div class="last-updated">
+            <p><strong>Last Updated:</strong> <span id="lastUpdate">Manual refresh required</span></p>
+        </div>
+
+        <div class="controls">
+            <button class="refresh-btn" onclick="location.reload()">
+                🔄 Refresh Dashboard
+            </button>
+        </div>
+
+        <div class="footer">
+            <p>Pharmaceutical Temperature Monitoring System v1.0<br>
+            For technical support, contact IT Security Team</p>
+        </div>
+    </div>
+
+    <script>
+        // Update last refresh time
+        document.getElementById('lastUpdate').textContent = new Date().toLocaleString();
+
+        // Function to update sensor status based on temperature
+        function updateSensorStatus(sensorNum, temp) {
+            const tempElement = document.getElementById(`temp${sensorNum}`);
+            const statusElement = document.getElementById(`status${sensorNum}`);
+            const cardElement = document.getElementById(`sensor${sensorNum}`);
+            const timeElement = document.getElementById(`time${sensorNum}`);
+
+            // Update time
+            timeElement.textContent = new Date().toLocaleTimeString();
+
+            // Reset classes
+            tempElement.className = 'temperature';
+            statusElement.className = 'status';
+            cardElement.className = 'sensor-card';
+
+            if (temp < 2 || temp > 8) {
+                // Critical
+                tempElement.classList.add('temp-critical');
+                statusElement.classList.add('status-critical');
+                statusElement.textContent = 'Critical';
+                cardElement.classList.add('critical');
+            } else if (temp < 2.5 || temp > 7.5) {
+                // Warning
+                tempElement.classList.add('temp-warning');
+                statusElement.classList.add('status-warning');
+                statusElement.textContent = 'Warning';
+                cardElement.classList.add('warning');
+            } else {
+                // Safe
+                tempElement.classList.add('temp-safe');
+                statusElement.classList.add('status-safe');
+                statusElement.textContent = 'Safe';
+            }
+
+            // Update temperature display
+            tempElement.textContent = temp.toFixed(1) + '°C';
+        }
+
+        // Check for critical alerts
+        function checkCriticalAlerts() {
+            const sensors = [1, 2, 3];
+            let criticalCount = 0;
+
+            sensors.forEach(num => {
+                const tempText = document.getElementById(`temp${num}`).textContent;
+                const temp = parseFloat(tempText.replace('°C', ''));
+                if (temp < 2 || temp > 8) {
+                    criticalCount++;
+                }
+            });
+
+            const alertBanner = document.getElementById('alertBanner');
+            const alertCountElement = document.getElementById('alertCount');
+            const systemHealthElement = document.getElementById('systemHealth');
+
+            if (criticalCount > 0) {
+                alertBanner.classList.add('show');
+                alertCountElement.textContent = criticalCount;
+                systemHealthElement.textContent = 'Critical';
+                systemHealthElement.style.color = '#e74c3c';
+            } else {
+                alertBanner.classList.remove('show');
+                alertCountElement.textContent = '0';
+                systemHealthElement.textContent = 'Normal';
+                systemHealthElement.style.color = '#27ae60';
+            }
+        }
+
+        // Initialize sensor status
+        updateSensorStatus(1, 5.2);
+        updateSensorStatus(2, 4.8);
+        updateSensorStatus(3, 6.1);
+        checkCriticalAlerts();
+
+        // Keyboard shortcut for refresh
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'F5' || (event.ctrlKey && event.key === 'r')) {
+                // Let browser handle refresh naturally
+            }
+        });
+    </script>
+</body>
+</html>

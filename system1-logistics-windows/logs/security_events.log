@@ -1,0 +1,11 @@
+2026-03-25 19:21:26,481 - Event ID: 4624 - {"EventID": 4624, "Username": "admin", "IPAddress": "127.0.0.1", "Timestamp": "2026-03-25T19:21:26.481209", "Success": true}
+2026-03-25 19:25:04,374 - Event ID: 4625 - {"EventID": 4625, "Username": "admin", "IPAddress": "127.0.0.1", "Timestamp": "2026-03-25T19:25:04.374339", "Success": false}
+2026-03-25 19:25:07,415 - Event ID: 4625 - {"EventID": 4625, "Username": "admin", "IPAddress": "127.0.0.1", "Timestamp": "2026-03-25T19:25:07.415779", "Success": false}
+2026-03-25 19:25:10,471 - Event ID: 4625 - {"EventID": 4625, "Username": "admin", "IPAddress": "127.0.0.1", "Timestamp": "2026-03-25T19:25:10.471556", "Success": false}
+2026-03-25 19:25:13,547 - Event ID: 4625 - {"EventID": 4625, "Username": "admin", "IPAddress": "127.0.0.1", "Timestamp": "2026-03-25T19:25:13.547185", "Success": false}
+2026-03-25 19:25:16,584 - Event ID: 4625 - {"EventID": 4625, "Username": "admin", "IPAddress": "127.0.0.1", "Timestamp": "2026-03-25T19:25:16.584738", "Success": false}
+2026-03-25 19:25:19,624 - Event ID: 4625 - {"EventID": 4625, "Username": "admin", "IPAddress": "127.0.0.1", "Timestamp": "2026-03-25T19:25:19.624582", "Success": false}
+2026-03-25 19:25:22,696 - Event ID: 4625 - {"EventID": 4625, "Username": "admin", "IPAddress": "127.0.0.1", "Timestamp": "2026-03-25T19:25:22.696633", "Success": false}
+2026-03-25 19:25:25,737 - Event ID: 4625 - {"EventID": 4625, "Username": "admin", "IPAddress": "127.0.0.1", "Timestamp": "2026-03-25T19:25:25.736990", "Success": false}
+2026-03-25 19:25:28,778 - Event ID: 4625 - {"EventID": 4625, "Username": "admin", "IPAddress": "127.0.0.1", "Timestamp": "2026-03-25T19:25:28.778178", "Success": false}
+2026-03-25 19:25:31,817 - Event ID: 4625 - {"EventID": 4625, "Username": "admin", "IPAddress": "127.0.0.1", "Timestamp": "2026-03-25T19:25:31.816892", "Success": false}

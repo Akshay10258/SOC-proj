@@ -1,0 +1,83 @@
+2026-03-25 19:20:45,383 - __main__ - INFO - Starting Logistics Management System...
+2026-03-25 19:20:45,385 - __main__ - INFO - Valid users: admin, logistics_manager, warehouse_staff
+2026-03-25 19:20:46,415 - werkzeug - INFO - [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on all addresses (0.0.0.0)
+ * Running on http://127.0.0.1:5000
+ * Running on http://192.168.0.109:5000
+2026-03-25 19:20:46,416 - werkzeug - INFO - [33mPress CTRL+C to quit[0m
+2026-03-25 19:20:46,437 - werkzeug - INFO -  * Restarting with stat
+2026-03-25 19:20:47,873 - __main__ - INFO - Starting Logistics Management System...
+2026-03-25 19:20:47,874 - __main__ - INFO - Valid users: admin, logistics_manager, warehouse_staff
+2026-03-25 19:20:47,920 - werkzeug - WARNING -  * Debugger is active!
+2026-03-25 19:20:47,991 - werkzeug - INFO -  * Debugger PIN: 121-383-812
+2026-03-25 19:21:05,259 - werkzeug - INFO - 127.0.0.1 - - [25/Mar/2026 19:21:05] "[32mGET / HTTP/1.1[0m" 302 -
+2026-03-25 19:21:05,272 - authentication - INFO - 127.0.0.1 - - [25/Mar/2026:19:21:05] "GET /login HTTP/1.1" 200
+2026-03-25 19:21:05,292 - werkzeug - INFO - 127.0.0.1 - - [25/Mar/2026 19:21:05] "GET /login HTTP/1.1" 200 -
+2026-03-25 19:21:05,703 - werkzeug - INFO - 127.0.0.1 - - [25/Mar/2026 19:21:05] "[33mGET /favicon.ico HTTP/1.1[0m" 404 -
+2026-03-25 19:21:26,480 - authentication - INFO - 127.0.0.1 - admin [25/Mar/2026:19:21:26] "POST /login HTTP/1.1" 200
+2026-03-25 19:21:26,481 - security - INFO - 4624 - {"EventID": 4624, "Username": "admin", "IPAddress": "127.0.0.1", "Timestamp": "2026-03-25T19:21:26.481209", "Success": true}
+2026-03-25 19:21:26,482 - __main__ - INFO - Windows Event: 4624 - User: admin - Success: True
+2026-03-25 19:21:26,483 - __main__ - INFO - Successful login: admin from 127.0.0.1
+2026-03-25 19:21:26,486 - werkzeug - INFO - 127.0.0.1 - - [25/Mar/2026 19:21:26] "[32mPOST /login HTTP/1.1[0m" 302 -
+2026-03-25 19:21:26,499 - authentication - INFO - 127.0.0.1 - admin [25/Mar/2026:19:21:26] "GET /dashboard HTTP/1.1" 200
+2026-03-25 19:21:26,527 - werkzeug - INFO - 127.0.0.1 - - [25/Mar/2026 19:21:26] "GET /dashboard HTTP/1.1" 200 -
+2026-03-25 19:24:55,219 - authentication - INFO - 127.0.0.1 - - [25/Mar/2026:19:24:55] "GET /login HTTP/1.1" 200
+2026-03-25 19:24:55,222 - werkzeug - INFO - 127.0.0.1 - - [25/Mar/2026 19:24:55] "GET /login HTTP/1.1" 200 -
+2026-03-25 19:25:04,373 - authentication - INFO - 127.0.0.1 - admin [25/Mar/2026:19:25:04] "POST /login HTTP/1.1" 200
+2026-03-25 19:25:04,374 - security - INFO - 4625 - {"EventID": 4625, "Username": "admin", "IPAddress": "127.0.0.1", "Timestamp": "2026-03-25T19:25:04.374339", "Success": false}
+2026-03-25 19:25:04,375 - __main__ - INFO - Windows Event: 4625 - User: admin - Success: False
+2026-03-25 19:25:04,376 - __main__ - WARNING - Failed login attempt: admin from 127.0.0.1
+2026-03-25 19:25:04,378 - werkzeug - INFO - 127.0.0.1 - - [25/Mar/2026 19:25:04] "[32mPOST /login HTTP/1.1[0m" 302 -
+2026-03-25 19:25:07,414 - authentication - INFO - 127.0.0.1 - admin [25/Mar/2026:19:25:07] "POST /login HTTP/1.1" 200
+2026-03-25 19:25:07,415 - security - INFO - 4625 - {"EventID": 4625, "Username": "admin", "IPAddress": "127.0.0.1", "Timestamp": "2026-03-25T19:25:07.415779", "Success": false}
+2026-03-25 19:25:07,416 - __main__ - INFO - Windows Event: 4625 - User: admin - Success: False
+2026-03-25 19:25:07,417 - __main__ - WARNING - Failed login attempt: admin from 127.0.0.1
+2026-03-25 19:25:07,419 - werkzeug - INFO - 127.0.0.1 - - [25/Mar/2026 19:25:07] "[32mPOST /login HTTP/1.1[0m" 302 -
+2026-03-25 19:25:10,470 - authentication - INFO - 127.0.0.1 - admin [25/Mar/2026:19:25:10] "POST /login HTTP/1.1" 200
+2026-03-25 19:25:10,471 - security - INFO - 4625 - {"EventID": 4625, "Username": "admin", "IPAddress": "127.0.0.1", "Timestamp": "2026-03-25T19:25:10.471556", "Success": false}
+2026-03-25 19:25:10,472 - __main__ - INFO - Windows Event: 4625 - User: admin - Success: False
+2026-03-25 19:25:10,473 - __main__ - WARNING - Failed login attempt: admin from 127.0.0.1
+2026-03-25 19:25:10,475 - werkzeug - INFO - 127.0.0.1 - - [25/Mar/2026 19:25:10] "[32mPOST /login HTTP/1.1[0m" 302 -
+2026-03-25 19:25:13,512 - authentication - INFO - 127.0.0.1 - admin [25/Mar/2026:19:25:13] "POST /login HTTP/1.1" 200
+2026-03-25 19:25:13,547 - security - INFO - 4625 - {"EventID": 4625, "Username": "admin", "IPAddress": "127.0.0.1", "Timestamp": "2026-03-25T19:25:13.547185", "Success": false}
+2026-03-25 19:25:13,550 - __main__ - INFO - Windows Event: 4625 - User: admin - Success: False
+2026-03-25 19:25:13,551 - __main__ - WARNING - Failed login attempt: admin from 127.0.0.1
+2026-03-25 19:25:13,553 - werkzeug - INFO - 127.0.0.1 - - [25/Mar/2026 19:25:13] "[32mPOST /login HTTP/1.1[0m" 302 -
+2026-03-25 19:25:16,583 - authentication - INFO - 127.0.0.1 - admin [25/Mar/2026:19:25:16] "POST /login HTTP/1.1" 200
+2026-03-25 19:25:16,584 - security - INFO - 4625 - {"EventID": 4625, "Username": "admin", "IPAddress": "127.0.0.1", "Timestamp": "2026-03-25T19:25:16.584738", "Success": false}
+2026-03-25 19:25:16,585 - __main__ - INFO - Windows Event: 4625 - User: admin - Success: False
+2026-03-25 19:25:16,586 - __main__ - WARNING - Failed login attempt: admin from 127.0.0.1
+2026-03-25 19:25:16,587 - __main__ - CRITICAL - BRUTE FORCE DETECTED: admin from 127.0.0.1 - 5 attempts
+2026-03-25 19:25:16,589 - werkzeug - INFO - 127.0.0.1 - - [25/Mar/2026 19:25:16] "[32mPOST /login HTTP/1.1[0m" 302 -
+2026-03-25 19:25:19,623 - authentication - INFO - 127.0.0.1 - admin [25/Mar/2026:19:25:19] "POST /login HTTP/1.1" 200
+2026-03-25 19:25:19,624 - security - INFO - 4625 - {"EventID": 4625, "Username": "admin", "IPAddress": "127.0.0.1", "Timestamp": "2026-03-25T19:25:19.624582", "Success": false}
+2026-03-25 19:25:19,625 - __main__ - INFO - Windows Event: 4625 - User: admin - Success: False
+2026-03-25 19:25:19,626 - __main__ - WARNING - Failed login attempt: admin from 127.0.0.1
+2026-03-25 19:25:19,627 - __main__ - CRITICAL - BRUTE FORCE DETECTED: admin from 127.0.0.1 - 6 attempts
+2026-03-25 19:25:19,667 - werkzeug - INFO - 127.0.0.1 - - [25/Mar/2026 19:25:19] "[32mPOST /login HTTP/1.1[0m" 302 -
+2026-03-25 19:25:22,695 - authentication - INFO - 127.0.0.1 - admin [25/Mar/2026:19:25:22] "POST /login HTTP/1.1" 200
+2026-03-25 19:25:22,696 - security - INFO - 4625 - {"EventID": 4625, "Username": "admin", "IPAddress": "127.0.0.1", "Timestamp": "2026-03-25T19:25:22.696633", "Success": false}
+2026-03-25 19:25:22,697 - __main__ - INFO - Windows Event: 4625 - User: admin - Success: False
+2026-03-25 19:25:22,698 - __main__ - WARNING - Failed login attempt: admin from 127.0.0.1
+2026-03-25 19:25:22,699 - __main__ - CRITICAL - BRUTE FORCE DETECTED: admin from 127.0.0.1 - 7 attempts
+2026-03-25 19:25:22,701 - werkzeug - INFO - 127.0.0.1 - - [25/Mar/2026 19:25:22] "[32mPOST /login HTTP/1.1[0m" 302 -
+2026-03-25 19:25:25,736 - authentication - INFO - 127.0.0.1 - admin [25/Mar/2026:19:25:25] "POST /login HTTP/1.1" 200
+2026-03-25 19:25:25,737 - security - INFO - 4625 - {"EventID": 4625, "Username": "admin", "IPAddress": "127.0.0.1", "Timestamp": "2026-03-25T19:25:25.736990", "Success": false}
+2026-03-25 19:25:25,738 - __main__ - INFO - Windows Event: 4625 - User: admin - Success: False
+2026-03-25 19:25:25,738 - __main__ - WARNING - Failed login attempt: admin from 127.0.0.1
+2026-03-25 19:25:25,739 - __main__ - CRITICAL - BRUTE FORCE DETECTED: admin from 127.0.0.1 - 8 attempts
+2026-03-25 19:25:25,741 - werkzeug - INFO - 127.0.0.1 - - [25/Mar/2026 19:25:25] "[32mPOST /login HTTP/1.1[0m" 302 -
+2026-03-25 19:25:28,777 - authentication - INFO - 127.0.0.1 - admin [25/Mar/2026:19:25:28] "POST /login HTTP/1.1" 200
+2026-03-25 19:25:28,778 - security - INFO - 4625 - {"EventID": 4625, "Username": "admin", "IPAddress": "127.0.0.1", "Timestamp": "2026-03-25T19:25:28.778178", "Success": false}
+2026-03-25 19:25:28,779 - __main__ - INFO - Windows Event: 4625 - User: admin - Success: False
+2026-03-25 19:25:28,780 - __main__ - WARNING - Failed login attempt: admin from 127.0.0.1
+2026-03-25 19:25:28,781 - __main__ - CRITICAL - BRUTE FORCE DETECTED: admin from 127.0.0.1 - 9 attempts
+2026-03-25 19:25:28,783 - werkzeug - INFO - 127.0.0.1 - - [25/Mar/2026 19:25:28] "[32mPOST /login HTTP/1.1[0m" 302 -
+2026-03-25 19:25:31,815 - authentication - INFO - 127.0.0.1 - admin [25/Mar/2026:19:25:31] "POST /login HTTP/1.1" 200
+2026-03-25 19:25:31,817 - security - INFO - 4625 - {"EventID": 4625, "Username": "admin", "IPAddress": "127.0.0.1", "Timestamp": "2026-03-25T19:25:31.816892", "Success": false}
+2026-03-25 19:25:31,817 - __main__ - INFO - Windows Event: 4625 - User: admin - Success: False
+2026-03-25 19:25:31,818 - __main__ - WARNING - Failed login attempt: admin from 127.0.0.1
+2026-03-25 19:25:31,819 - __main__ - CRITICAL - BRUTE FORCE DETECTED: admin from 127.0.0.1 - 10 attempts
+2026-03-25 19:25:31,821 - werkzeug - INFO - 127.0.0.1 - - [25/Mar/2026 19:25:31] "[32mPOST /login HTTP/1.1[0m" 302 -
+2026-03-25 20:11:18,477 - authentication - INFO - 127.0.0.1 - admin [25/Mar/2026:20:11:18] "GET /dashboard HTTP/1.1" 200
+2026-03-25 20:11:18,481 - werkzeug - INFO - 127.0.0.1 - - [25/Mar/2026 20:11:18] "GET /dashboard HTTP/1.1" 200 -

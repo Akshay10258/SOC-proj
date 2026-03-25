@@ -1,0 +1,171 @@
+<!--
+  Custom Wazuh Rules for Temperature Monitoring System
+  System 2 - Linux Temperature Monitoring
+  Install location: /var/ossec/etc/rules/local_rules.xml (on Wazuh Manager)
+-->
+
+<group name="temperature_monitoring,">
+
+  <!-- Rule 100200: Temperature Monitor Service Stopped -->
+  <rule id="100200" level="12">
+    <if_sid>510</if_sid>
+    <match>temperature-monitor</match>
+    <match>stopped|inactive|dead</match>
+    <description>Temperature monitoring service stopped - Critical cold chain monitoring disruption</description>
+    <group>service_stopped,temperature_alert,</group>
+  </rule>
+
+  <!-- Rule 100201: Temperature Monitor Process Killed -->
+  <rule id="100201" level="12">
+    <if_sid>5402</if_sid>
+    <match>temperature_monitor.py</match>
+    <description>Temperature monitoring process killed - Potential attack on monitoring infrastructure</description>
+    <group>process_kill,temperature_alert,</group>
+  </rule>
+
+  <!-- Rule 100202: Critical Temperature Alert - Too Low -->
+  <rule id="100202" level="10">
+    <match>TEMP_ALERT.*CRITICAL.*too low</match>
+    <description>CRITICAL: Temperature below safe threshold - Cold chain breach detected</description>
+    <group>temperature_alert,cold_chain_breach,</group>
+  </rule>
+
+  <!-- Rule 100203: Critical Temperature Alert - Too High -->
+  <rule id="100203" level="10">
+    <match>TEMP_ALERT.*CRITICAL.*too high</match>
+    <description>CRITICAL: Temperature above safe threshold - Cold chain breach detected</description>
+    <group>temperature_alert,cold_chain_breach,</group>
+  </rule>
+
+  <!-- Rule 100204: Temperature Data File Modified -->
+  <rule id="100204" level="10">
+    <if_sid>550</if_sid>
+    <match>/tmp/temperature_data.json</match>
+    <description>Temperature data file modified - Potential data tampering detected</description>
+    <group>file_modified,data_integrity,</group>
+  </rule>
+
+  <!-- Rule 100205: Service Configuration Tampering -->
+  <rule id="100205" level="12">
+    <if_sid>550</if_sid>
+    <match>/etc/systemd/system/temperature-monitor.service</match>
+    <description>Temperature monitor service configuration modified - Unauthorized system changes</description>
+    <group>config_tampering,privilege_escalation,</group>
+  </rule>
+
+  <!-- Rule 100206: Monitoring Script Modified -->
+  <rule id="100206" level="12">
+    <if_sid>550</if_sid>
+    <match>/opt/temperature-monitor/temperature_monitor.py</match>
+    <description>Temperature monitoring script modified - Malicious code injection suspected</description>
+    <group>file_modified,malware,</group>
+  </rule>
+
+  <!-- Rule 100207: Multiple Failed SSH Attempts to Monitoring Server -->
+  <rule id="100207" level="10" frequency="5" timeframe="120">
+    <if_matched_sid>5503</if_matched_sid>
+    <same_source_ip />
+    <description>Multiple failed SSH authentication attempts - Brute force attack on monitoring server</description>
+    <group>authentication_failures,brute_force,</group>
+  </rule>
+
+  <!-- Rule 100208: SSH Access to Monitoring Server After Failed Attempts -->
+  <rule id="100208" level="12">
+    <if_matched_sid>100207</if_matched_sid>
+    <if_sid>5501</if_sid>
+    <same_source_ip />
+    <description>Successful SSH login after brute force attempts - Monitoring server compromised</description>
+    <group>authentication_success,compromise,</group>
+  </rule>
+
+  <!-- Rule 100209: Unauthorized SSH Access to Monitoring Server -->
+  <rule id="100209" level="8">
+    <if_sid>5501</if_sid>
+    <user>^(?!tempmonitor|admin).*</user>
+    <description>SSH login by unauthorized user to monitoring server</description>
+    <group>authentication_success,unauthorized_access,</group>
+  </rule>
+
+  <!-- Rule 100210: Service Restart After Unexpected Stop -->
+  <rule id="100210" level="8">
+    <match>temperature-monitor.*started|active</match>
+    <if_matched_sid>100200</if_matched_sid>
+    <description>Temperature monitoring service restarted after unexpected stop</description>
+    <group>service_recovery,</group>
+  </rule>
+
+  <!-- Rule 100211: Temperature Service Not Running -->
+  <rule id="100211" level="12" frequency="3" timeframe="300">
+    <match>temp_monitor.*SERVICE_STOPPED|inactive|dead</match>
+    <description>Temperature monitoring service down for extended period - Critical infrastructure failure</description>
+    <group>service_availability,critical_failure,</group>
+  </rule>
+
+  <!-- Rule 100212: Temperature Data File Deleted -->
+  <rule id="100212" level="12">
+    <if_sid>553</if_sid>
+    <match>/tmp/temperature_data.json</match>
+    <description>Temperature data file deleted - Data destruction attack</description>
+    <group>file_deleted,data_destruction,</group>
+  </rule>
+
+  <!-- Rule 100213: Suspicious Command Execution on Monitoring Server -->
+  <rule id="100213" level="8">
+    <if_sid>2832</if_sid>
+    <match>pkill.*temp_monitor|systemctl.*stop.*temperature</match>
+    <description>Suspicious command targeting temperature monitoring service</description>
+    <group>suspicious_command,attack_attempt,</group>
+  </rule>
+
+  <!-- Rule 100214: Temperature Monitoring Service Disabled -->
+  <rule id="100214" level="12">
+    <match>systemctl.*disable.*temperature-monitor</match>
+    <description>Temperature monitoring service disabled - Persistent monitoring disruption</description>
+    <group>service_disabled,persistence,</group>
+  </rule>
+
+  <!-- Rule 100215: Normal Temperature Reading (Baseline) -->
+  <rule id="100215" level="2">
+    <match>TEMP_READING.*SAFE</match>
+    <description>Normal temperature reading within safe range</description>
+    <group>temperature_normal,</group>
+  </rule>
+
+  <!-- Rule 100216: Temperature Returned to Normal After Alert -->
+  <rule id="100216" level="6">
+    <match>TEMP_NORMAL.*returned to normal</match>
+    <if_matched_sid>100202,100203</if_matched_sid>
+    <description>Temperature returned to safe range after critical alert</description>
+    <group>temperature_recovery,</group>
+  </rule>
+
+  <!-- Rule 100217: Monitoring Service Started -->
+  <rule id="100217" level="3">
+    <match>temp_monitor.*SERVICE_STARTED</match>
+    <description>Temperature monitoring service started successfully</description>
+    <group>service_started,</group>
+  </rule>
+
+  <!-- Rule 100218: Data Manipulation Attack Pattern -->
+  <rule id="100218" level="12">
+    <match>TEMP_ATTACK|manipulated.*true</match>
+    <description>Temperature data manipulation detected - Attack simulation or real tampering</description>
+    <group>data_tampering,attack_detected,</group>
+  </rule>
+
+  <!-- Rule 100219: Configuration File Restore After Tampering -->
+  <rule id="100219" level="6">
+    <if_matched_sid>100205</if_matched_sid>
+    <match>systemctl.*daemon-reload</match>
+    <description>Service configuration reloaded after tampering - Recovery action</description>
+    <group>config_recovery,</group>
+  </rule>
+
+  <!-- Rule 100220: Multiple Temperature Alerts (Correlation) -->
+  <rule id="100220" level="14" frequency="3" timeframe="600">
+    <if_matched_sid>100202,100203</if_matched_sid>
+    <description>Multiple temperature alerts - Severe cold chain breach or monitoring failure</description>
+    <group>correlation,severe_breach,</group>
+  </rule>
+
+</group>

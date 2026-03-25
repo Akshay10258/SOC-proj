@@ -1,0 +1,62 @@
+# Critical Events & Attack Scenarios
+# Demonstrates various IoT security threats
+
+# ========================================
+# ATTACK 1: Temperature Data Manipulation
+# Risk: Attacker sends fake "safe" readings
+# ========================================
+2026-03-25 10:15:01 SENSOR_ID=TRK01 TEMP=15.5 STATUS=CRITICAL
+2026-03-25 10:15:05 GATEWAY ALERT: Temperature breach detected - TRK01
+2026-03-25 10:15:10 SENSOR_ID=TRK01 TEMP=18.2 STATUS=CRITICAL
+2026-03-25 10:15:15 SENSOR_ID=TRK01 TEMP=22.7 STATUS=CRITICAL
+
+# ========================================
+# ATTACK 2: Data Flatline (Tampering Detection)
+# Risk: Repeated identical values = sensor compromise
+# ========================================
+2026-03-25 10:20:01 SENSOR_ID=TRK02 TEMP=5.0 STATUS=OK
+2026-03-25 10:20:05 SENSOR_ID=TRK02 TEMP=5.0 STATUS=OK
+2026-03-25 10:20:10 SENSOR_ID=TRK02 TEMP=5.0 STATUS=OK
+2026-03-25 10:20:15 SENSOR_ID=TRK02 TEMP=5.0 STATUS=OK
+2026-03-25 10:20:20 SENSOR_ID=TRK02 TEMP=5.0 STATUS=OK
+2026-03-25 10:20:25 GATEWAY ALERT: Data tampering detected - TRK02 showing flatline
+
+# ========================================
+# ATTACK 3: Heartbeat Missing (Device Offline)
+# Risk: Monitoring failure or device compromise
+# ========================================
+2026-03-25 10:25:01 SENSOR_ID=TRK03 TEMP=6.2 STATUS=OK
+2026-03-25 10:25:01 SENSOR_ID=TRK03 HEARTBEAT=ACTIVE
+2026-03-25 10:26:01 SENSOR_ID=TRK03 TEMP=6.5 STATUS=OK
+# HEARTBEAT MISSING - Device went offline
+2026-03-25 10:27:01 GATEWAY ALERT: Heartbeat missing for TRK03 - device may be compromised
+2026-03-25 10:27:30 GATEWAY ALERT: TRK03 offline for 2 minutes
+
+# ========================================
+# ATTACK 4: Unauthorized Firmware Update
+# Risk: Malware injection / backdoor installation
+# ========================================
+2026-03-25 10:30:01 GATEWAY ALERT: Unauthorized firmware update detected
+2026-03-25 10:30:05 GATEWAY SECURITY: Firmware signature verification FAILED
+2026-03-25 10:30:10 GATEWAY SECURITY: Potential malware detected in firmware package
+2026-03-25 10:30:15 GATEWAY ACTION: Firmware update blocked - reverting to safe version
+
+# ========================================
+# ATTACK 5: Sensor Flood (DoS Attack)
+# Risk: Overwhelming gateway with fake data
+# ========================================
+2026-03-25 10:35:01 SENSOR_ID=TRK99 TEMP=3.2 STATUS=OK
+2026-03-25 10:35:01 SENSOR_ID=TRK99 TEMP=3.4 STATUS=OK
+2026-03-25 10:35:01 SENSOR_ID=TRK99 TEMP=3.1 STATUS=OK
+2026-03-25 10:35:01 SENSOR_ID=TRK99 TEMP=3.5 STATUS=OK
+2026-03-25 10:35:02 GATEWAY ALERT: Abnormal data rate from TRK99 - possible DoS attack
+2026-03-25 10:35:03 GATEWAY ACTION: Rate limiting enabled for TRK99
+
+# ========================================
+# ATTACK 6: Sensor Spoofing
+# Risk: Fake sensor sending malicious data
+# ========================================
+2026-03-25 10:40:01 SENSOR_ID=TRK_UNKNOWN TEMP=-99.9 STATUS=ERROR
+2026-03-25 10:40:02 GATEWAY ALERT: Unknown sensor detected - TRK_UNKNOWN
+2026-03-25 10:40:03 GATEWAY SECURITY: Sensor authentication failed
+2026-03-25 10:40:04 GATEWAY ACTION: Blocking unauthorized sensor TRK_UNKNOWN

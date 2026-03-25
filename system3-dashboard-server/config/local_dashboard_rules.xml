@@ -1,0 +1,239 @@
+<!--
+  Dashboard Server Security Rules - System 3
+  Custom Wazuh detection rules for pharmaceutical temperature dashboard monitoring
+
+  These rules detect:
+  - High frequency access patterns (DoS attacks)
+  - Directory scanning attempts
+  - Suspicious user agents (automated tools)
+  - Multiple failed access attempts
+  - Potential data extraction attempts
+
+  Installation: Copy to /var/ossec/etc/rules/local_dashboard_rules.xml
+  Restart: sudo systemctl restart wazuh-agent
+-->
+
+<group name="dashboard,apache,web_monitoring">
+
+  <!-- Rule 100070: High frequency access detection (DoS) -->
+  <rule id="100070" level="10" frequency="10" timeframe="60">
+    <if_sid>30301</if_sid>
+    <same_source_ip />
+    <description>Dashboard Alert: High frequency access detected (potential DoS attack)</description>
+    <info type="text">Source IP making excessive requests to dashboard server</info>
+    <info type="link">https://attack.mitre.org/techniques/T1498/</info>
+    <group>dos_attack,dashboard_security</group>
+  </rule>
+
+  <!-- Rule 100071: Multiple failed access attempts -->
+  <rule id="100071" level="8" frequency="5" timeframe="300">
+    <if_sid>30404</if_sid>
+    <same_source_ip />
+    <description>Dashboard Alert: Multiple failed access attempts from same IP</description>
+    <info type="text">Repeated 404 errors may indicate scanning or brute force attempts</info>
+    <group>scanning_activity,dashboard_security</group>
+  </rule>
+
+  <!-- Rule 100072: Directory/file scanning detection -->
+  <rule id="100072" level="8">
+    <if_sid>30301,30404</if_sid>
+    <url>/.env|/config|/admin|/wp-|/phpmyadmin|/backup|/.git|/database|/secrets|/passwords|/users.csv</url>
+    <description>Dashboard Alert: Potential scanning attempt detected</description>
+    <info type="text">Request for sensitive files or directories commonly targeted by attackers</info>
+    <info type="link">https://attack.mitre.org/techniques/T1083/</info>
+    <group>scanning_activity,dashboard_security</group>
+  </rule>
+
+  <!-- Rule 100073: Suspicious user agent detection -->
+  <rule id="100073" level="6">
+    <if_sid>30301</if_sid>
+    <match>sqlmap|nikto|nmap|masscan|zap|scanner|bot/|curl/|wget/</match>
+    <description>Dashboard Alert: Suspicious user agent detected</description>
+    <info type="text">Request from automated tool or potential attack framework</info>
+    <group>suspicious_activity,dashboard_security</group>
+  </rule>
+
+  <!-- Rule 100074: Critical dashboard file access -->
+  <rule id="100074" level="12">
+    <if_sid>30301</if_sid>
+    <url>/data.log</url>
+    <match>POST|PUT|DELETE</match>
+    <description>Dashboard Alert: Unauthorized modification attempt on sensor data</description>
+    <info type="text">Attempt to modify dashboard data file using non-GET method</info>
+    <info type="link">https://attack.mitre.org/techniques/T1565/</info>
+    <group>data_tampering,dashboard_security</group>
+  </rule>
+
+  <!-- Rule 100075: Large request detection (potential data exfiltration) -->
+  <rule id="100075" level="8">
+    <if_sid>30301</if_sid>
+    <regex>GET .* HTTP/.*" 200 \d{7,}</regex>
+    <description>Dashboard Alert: Large response size detected (potential data exfiltration)</description>
+    <info type="text">Response larger than expected may indicate bulk data access</info>
+    <group>data_exfiltration,dashboard_security</group>
+  </rule>
+
+  <!-- Rule 100076: Off-hours access pattern -->
+  <rule id="100076" level="6">
+    <if_sid>30301</if_sid>
+    <time>22:00-06:00</time>
+    <description>Dashboard Alert: Off-hours access to temperature dashboard</description>
+    <info type="text">Dashboard access during non-business hours (10 PM - 6 AM)</info>
+    <group>unusual_activity,dashboard_security</group>
+  </rule>
+
+  <!-- Rule 100077: Rapid sequential scanning pattern -->
+  <rule id="100077" level="10" frequency="8" timeframe="30">
+    <if_sid>30404</if_sid>
+    <same_source_ip />
+    <description>Dashboard Alert: Rapid sequential scanning detected</description>
+    <info type="text">Multiple 404 errors in short timeframe indicates automated scanning</info>
+    <info type="link">https://attack.mitre.org/techniques/T1595/</info>
+    <group>active_scanning,dashboard_security</group>
+  </rule>
+
+  <!-- Rule 100078: Temperature data access correlation -->
+  <rule id="100078" level="4">
+    <if_sid>30301</if_sid>
+    <url>/data.log</url>
+    <description>Dashboard Info: Temperature data accessed</description>
+    <info type="text">Normal access to sensor data file for dashboard display</info>
+    <group>data_access,dashboard_normal</group>
+  </rule>
+
+  <!-- Rule 100079: Dashboard health check -->
+  <rule id="100079" level="2">
+    <if_sid>30301</if_sid>
+    <url>/index.html|/index-advanced.html</url>
+    <match>200 \d{3,5}</match>
+    <description>Dashboard Info: Normal dashboard page access</description>
+    <info type="text">Regular access to dashboard interface</info>
+    <group>normal_operation,dashboard_normal</group>
+  </rule>
+
+  <!-- Rule 100080: Multiple user agents from same IP (potential bot) -->
+  <rule id="100080" level="7" frequency="5" timeframe="300">
+    <if_sid>30301</if_sid>
+    <same_source_ip />
+    <different_user_agent />
+    <description>Dashboard Alert: Multiple user agents from same IP (potential bot)</description>
+    <info type="text">Same IP using different user agents may indicate automated activity</info>
+    <group>automation_detection,dashboard_security</group>
+  </rule>
+
+  <!-- Rule 100081: Cross-origin request detection -->
+  <rule id="100081" level="6">
+    <if_sid>30301</if_sid>
+    <match>Origin: |X-Requested-With: XMLHttpRequest</match>
+    <not_same_field>referer</not_same_field>
+    <description>Dashboard Alert: Cross-origin request detected</description>
+    <info type="text">Request from different origin may indicate CSRF or unauthorized access</info>
+    <info type="link">https://attack.mitre.org/techniques/T1596/</info>
+    <group>cross_origin,dashboard_security</group>
+  </rule>
+
+  <!-- Rule 100082: Error page enumeration -->
+  <rule id="100082" level="8" frequency="3" timeframe="60">
+    <if_sid>30404</if_sid>
+    <same_source_ip />
+    <regex>GET [^?]*/\w+\.(?:php|asp|jsp|cfm|cgi)</regex>
+    <description>Dashboard Alert: Web application enumeration detected</description>
+    <info type="text">Systematic probing for web application files</info>
+    <group>enumeration,dashboard_security</group>
+  </rule>
+
+  <!-- Rule 100083: Vulnerability scanner signature -->
+  <rule id="100083" level="10">
+    <if_sid>30301</if_sid>
+    <match>Nikto|OpenVAS|Nexpose|Nessus|w3af|skipfish|dirb|dirbuster|gobuster</match>
+    <description>Dashboard Alert: Vulnerability scanner detected</description>
+    <info type="text">Known vulnerability scanning tool accessing dashboard</info>
+    <info type="link">https://attack.mitre.org/techniques/T1595/</info>
+    <group>vulnerability_scan,dashboard_security</group>
+  </rule>
+
+  <!-- Rule 100084: Potential SQL injection attempt -->
+  <rule id="100084" level="12">
+    <if_sid>30301</if_sid>
+    <url>'|union|select|insert|update|delete|drop|--|/*|*/|xp_|sp_</url>
+    <description>Dashboard Alert: Potential SQL injection attempt</description>
+    <info type="text">URL contains SQL injection indicators</info>
+    <info type="link">https://attack.mitre.org/techniques/T1190/</info>
+    <group>sql_injection,dashboard_security</group>
+  </rule>
+
+  <!-- Rule 100085: XSS attempt detection -->
+  <rule id="100085" level="12">
+    <if_sid>30301</if_sid>
+    <url>&lt;script|javascript:|onload=|onerror=|&lt;iframe|eval\(</url>
+    <description>Dashboard Alert: Potential XSS attack attempt</description>
+    <info type="text">URL contains cross-site scripting indicators</info>
+    <info type="link">https://attack.mitre.org/techniques/T1027/</info>
+    <group>xss_attack,dashboard_security</group>
+  </rule>
+
+  <!-- Composite Rules -->
+
+  <!-- Rule 100090: Critical dashboard security event -->
+  <rule id="100090" level="14">
+    <if_sid>100074,100084,100085</if_sid>
+    <description>Dashboard CRITICAL: High-risk security event detected</description>
+    <info type="text">Critical security threat requiring immediate attention</info>
+    <group>critical_alert,dashboard_security</group>
+  </rule>
+
+  <!-- Rule 100091: Multiple attack indicators -->
+  <rule id="100091" level="12" frequency="3" timeframe="600">
+    <if_sid>100070,100072,100073,100077</if_sid>
+    <same_source_ip />
+    <description>Dashboard ALERT: Multiple attack indicators from same source</description>
+    <info type="text">Coordinated attack pattern detected from single IP address</info>
+    <group>coordinated_attack,dashboard_security</group>
+  </rule>
+
+  <!-- Rule 100092: Dashboard compromise indicator -->
+  <rule id="100092" level="13">
+    <if_sid>100074</if_sid>
+    <match>200</match>
+    <description>Dashboard CRITICAL: Successful unauthorized data modification</description>
+    <info type="text">Sensor data may have been compromised - verify integrity immediately</info>
+    <group>data_compromise,dashboard_security</group>
+  </rule>
+
+</group>
+
+<!--
+Rule Summary:
+- 100070: DoS attack detection (Level 10)
+- 100071: Failed access patterns (Level 8)
+- 100072: Directory scanning (Level 8)
+- 100073: Suspicious user agents (Level 6)
+- 100074: Data tampering attempts (Level 12)
+- 100075: Data exfiltration (Level 8)
+- 100076: Off-hours access (Level 6)
+- 100077: Rapid scanning (Level 10)
+- 100078: Normal data access (Level 4)
+- 100079: Normal dashboard access (Level 2)
+- 100080: Bot detection (Level 7)
+- 100081: Cross-origin requests (Level 6)
+- 100082: Application enumeration (Level 8)
+- 100083: Vulnerability scanners (Level 10)
+- 100084: SQL injection attempts (Level 12)
+- 100085: XSS attempts (Level 12)
+- 100090: Critical events (Level 14)
+- 100091: Coordinated attacks (Level 12)
+- 100092: Data compromise (Level 13)
+
+Severity Levels:
+- Level 2-4: Informational
+- Level 6-8: Warning
+- Level 10-12: Critical
+- Level 13-15: Emergency
+
+Installation Instructions:
+1. Copy this file to: /var/ossec/etc/rules/local_dashboard_rules.xml
+2. Set permissions: chmod 640 /var/ossec/etc/rules/local_dashboard_rules.xml
+3. Set ownership: chown root:ossec /var/ossec/etc/rules/local_dashboard_rules.xml
+4. Restart Wazuh agent: systemctl restart wazuh-agent
+5. Test rules: echo 'test log' | /var/ossec/bin/wazuh-logtest
+-->
